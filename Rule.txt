@@ -1,0 +1,162 @@
+----------------------------------------------------
+
+A. QUY TẮC CHUNG (Áp dụng cho mọi loại câu hỏi)
+
+----------------------------------------------------
+
+
+
+1.  **Môi trường câu hỏi**: Mọi câu hỏi đều được đặt trong môi trường `\begin{ex} ... \end{ex}`.
+
+
+
+2.  **Đánh số câu hỏi**: Luôn bỏ phần đánh số câu hỏi (ví dụ: "Câu 1.", "Bài 3:", "BON 1"). Giữ lại mã đề hoặc thông tin nguồn nếu có (ví dụ: "(MĐ 102-2022)").
+
+
+
+3.  **Định dạng Toán học**:
+
+    *   Tất cả ký hiệu toán học, biến số, số liệu, phân số, phần trăm, đơn vị (m, cm,...) phải được đặt bên trong cặp dấu đô la `$ ... $`.
+
+    *   Sử dụng lệnh `\dfrac{tử}{mẫu}` cho phân số (bên trong `$ ... $`).
+
+    *   Sử dụng lệnh `\overline{KýHiệu}` cho ký hiệu phủ định (bên trong `$ ... $`).
+
+    *   Đối với các toán tử có giới hạn như tích phân, giới hạn, tổng, luôn sử dụng `\displaystyle` và `\limits`:
+
+        *   Tích phân: `$\displaystyle\int\limits_{a}^{b}$`
+
+        *   Giới hạn: `$\lim\limits_{x \to \infty}$`
+
+        *   Tổng: `$\sum\limits_{k=1}^{n}$`
+
+
+
+4.  **Dấu chấm câu**: Xóa dấu chấm `.` nếu nó là ký tự cuối cùng của nội dung một lựa chọn trắc nghiệm hoặc một phát biểu Đúng/Sai.
+
+
+
+----------------------------------------------------
+
+B. QUY TẮC THEO DẠNG CÂU HỎI
+
+----------------------------------------------------
+
+
+
+1.  **QUY TẮC TN (Trắc nghiệm 4 lựa chọn)**
+
+    *   **Lệnh lựa chọn**: Sử dụng lệnh `\choice` ngay sau nội dung câu hỏi.
+
+    *   **Nội dung lựa chọn**: Mỗi lựa chọn được đặt hoàn toàn bên trong một cặp dấu ngoặc nhọn `{}`. (Chỉ cần gõ nội dung của lựa chọn, không cần phải A., B., C., D.)
+
+    *   **Đáp án đúng**: Đối với lựa chọn đúng (được gạch dưới, tô màu, hoặc chỉ định), thêm lệnh `\True` ngay sau dấu `{` mở đầu.
+
+    *   Giữ nguyên thứ tự các lựa chọn như trong ảnh.
+
+
+
+2.  **QUY TẮC TF (Trắc nghiệm Đúng/Sai)**
+
+    *   **Lệnh lựa chọn**: Sử dụng lệnh `\choiceTF` ngay sau nội dung câu hỏi chính.
+
+    *   **Nội dung phát biểu**: Mỗi phát biểu được đặt hoàn toàn trong một cặp `{}`. Bỏ các ký tự đầu dòng như "a)", "b)".
+
+    *   **Đáp án đúng/sai**: Dựa vào chuỗi ký tự D/S được cung cấp hoặc phân tích từ lời giải:
+
+        *   Nếu ký tự là 'D' (Đúng), thêm `\True` ngay sau dấu `{` mở đầu của phát biểu tương ứng.
+
+        *   Nếu ký tự là 'S' (Sai), không thêm gì.
+
+
+
+3.  **QUY TẮC short (Trả lời ngắn)**
+
+    *   **Lệnh đáp án**: Sử dụng lệnh `\shortans[]{...}` ngay sau nội dung câu hỏi.
+
+    *   **Định dạng đáp án**: Giá trị đáp số (chỉ số hoặc biểu thức, không kèm đơn vị) phải được đặt bên trong `$ ... $` bên trong ngoặc nhọn của `\shortans`.
+
+
+
+----------------------------------------------------
+
+C. QUY TẮC VỀ LỜI GIẢI VÀ HÌNH VẼ
+
+----------------------------------------------------
+
+
+
+1.  **Lời giải (`\loigiai`)**:
+
+    *   **Vị trí**: Lệnh `\loigiai{...}` được đặt ở cuối cùng trong môi trường `\begin{ex}`.
+
+    *   **Nội dung**: Toàn bộ lời giải được đặt bên trong cặp ngoặc nhọn `{}`.
+
+    *   **Xuống dòng**: Sử dụng `\\` để xuống dòng, bám sát theo định dạng của ảnh gốc để đảm bảo tính rõ ràng, mạch lạc.
+
+
+
+2.  **Hình vẽ (TikZ)**:
+
+    *   **Câu hỏi có hình ảnh bên cạnh (`\immini`)**:
+
+        *   Sử dụng cấu trúc: `\immini{Nội dung câu hỏi và các lựa chọn}{Mã vẽ hình}`.
+
+    *   **Bảng biến thiên (`tikz-tab`)**:
+
+        *   Môi trường: `\begin{tikzpicture}[line join = round, line cap = round,>=stealth,thick, font = \footnotesize,scale=0.8]`
+
+        *   Khởi tạo: `\tkzTabInit[...]`
+
+        *   Điền giá trị: Dùng `\tkzTabVar{prefix/value, ...}`.
+
+            *   `+/value`: Dùng cho điểm ở vị trí **cao** (cực đại, hoặc $+\infty$).
+
+            *   `-/value`: Dùng cho điểm ở vị trí **thấp** (cực tiểu, hoặc $-\infty$).
+
+            *   Không dùng ngoặc nhọn `{}` bao quanh các giá trị `value`.
+
+    *   **Hình học phẳng & không gian**:
+
+        *   Sử dụng môi trường `tikzpicture`.
+
+        *   Các đỉnh nên được thêm nhãn để dễ nhận biết.
+
+        *   Sử dụng `\path (A) edge node[vị trí] {nhãn} (B);` để đặt nhãn trên một cạnh.
+
+
+
+----------------------------------------------------
+
+D. QUY TẮC VỀ CẤU TRÚC FILE HOÀN CHỈNH (AZOTA) (CHỈ DÙNG QUY TẮC NÀY KHI TÔI YÊU CẦU BẠN XUẤT RA ĐỊNH DẠNG AZOTA)
+
+----------------------------------------------------
+
+
+
+1.  **Dạng 1: File nguồn (`.tex` để import)**
+
+    *   Bắt đầu bằng khối `\begin{name}{Chủ đề}{Dạng bài}{Tác giả}{Thời gian}\end{name}`.
+
+    *   Các phần được phân tách bằng `\noindent\textbf{PHẦN I.}...`, `\noindent\textbf{PHẦN II.}...`
+
+    *   Sử dụng `\Opensolutionfile{ans}[ansTN]`, `\Opensolutionfile{ans}[ansTF]`, `\Opensolutionfile{ans}[ansSA]` để bắt đầu mỗi phần.
+
+    *   Sử dụng `\Closesolutionfile{ans}` để kết thúc mỗi phần.
+
+    *   Toàn bộ file kết thúc bằng `\Closesolutionfile{ansbook}`.
+
+
+
+2.  **Dạng 2: File Đề thi (`.tex` để biên dịch ra PDF)**
+
+    *   Bắt đầu bằng header (Tiêu đề, Tên, SBD, Mã đề).
+
+    *   Có lệnh `\rfoot{...}` để tạo chân trang.
+
+    *   Cấu trúc các phần tương tự Dạng 1.
+
+    *   Kết thúc phần câu hỏi bằng `\label{dethipage}` và `\centerline{...HẾT...}`.
+
+    *   Tạo trang đáp án riêng bằng `\newpage`, `\setcounter{page}{1}`, và các lệnh `\inputansbox[...]`.
+

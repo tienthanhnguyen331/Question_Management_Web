@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trình biên dịch TikZ (Debug Mode)</title>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap">
+    <link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
+    
+    <script src="https://tikzjax.com/v1/tikzjax.js"></script>
+    
+    <style>
+        body { font-family: 'Roboto', sans-serif; margin: 0; display: flex; height: 100vh; background-color: #2d2d2d; color: white;}
+        .input-container { width: 40%; padding: 20px; display: flex; flex-direction: column; border-right: 1px solid #444; }
+        textarea { flex-grow: 1; background-color: #1e1e1e; color: #dcdcdc; border: 1px solid #555; padding: 10px; font-family: monospace; font-size: 14px; resize: none; outline: none; }
+        button { margin-top: 10px; padding: 12px; background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
+        button:hover { background-color: #0056b3; }
+        .output-container { width: 60%; padding: 20px; background-color: #fff; color: black; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: auto; background-image: radial-gradient(#ddd 1px, transparent 1px); background-size: 20px 20px; }
+        
+        /* Phần hiển thị lỗi */
+        #error-log { color: red; background: #ffe6e6; padding: 10px; border-radius: 5px; display: none; margin-bottom: 10px; text-align: left; width: 90%; font-family: monospace;}
+        svg { max-width: 100%; height: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="input-container">
+        <h3>Nhập code TikZ:</h3>
+        <textarea id="tikz-code">
+\begin{tikzpicture}
+  \draw [red, dashed] (-2.5, -2.5) rectangle (-1.5, -1.5);
+  \draw [blue, thick] (-2, -2) circle (1cm);
+  \node at (-2, -2) {Hello TikZ};
+  \draw[->] (-1, -2) -- (2, -2) node[right] {$x$};
+  \draw[->] (-2, -3) -- (-2, 1) node[above] {$y$};
+\end{tikzpicture}
+        </textarea>
+        <button onclick="renderTikZ()">Biên dịch (Render)</button>
+        <p style="font-size: 12px; color: #aaa; margin-top: 5px;">*Lưu ý: Nếu không hiện hình, hãy mở bằng 'Live Server' thay vì click đúp file.</p>
+    </div>
+
+    <div class="output-container">
+        <div id="error-log"></div>
+        <div id="status" style="color: #555; font-style: italic; display: none;">Đang xử lý...</div>
+        <div id="tikz-output"></div>
+    </div>
+
+    <script>
+        // Bắt lỗi hệ thống để hiển thị ra màn hình
+        window.addEventListener('error', function(e) {
+            const errorDiv = document.getElementById('error-log');
+            errorDiv.style.display = 'block';
+            errorDiv.innerHTML += `<div><strong>Lỗi hệ thống:</strong> ${e.message}</div>`;
+        });
+
+        function renderTikZ() {
+            const code = document.getElementById('tikz-code').value;
+            const outputDiv = document.getElementById('tikz-output');
+            const statusDiv = document.getElementById('status');
+            const errorDiv = document.getElementById('error-log');
+
+            // Reset
+            outputDiv.innerHTML = '';
+            errorDiv.style.display = 'none';
+            errorDiv.innerHTML = '';
+            statusDiv.style.display = 'block';
+
+            // Kiểm tra kết nối mạng
+            if (!navigator.onLine) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = "Lỗi: Máy tính không có kết nối mạng để tải thư viện TikZ.";
+                statusDiv.style.display = 'none';
+                return;
+            }
+
+            // Tạo script tag
+            const script = document.createElement('script');
+            script.type = 'text/tikz';
+            script.textContent = code;
+
+            // Xử lý khi TikZJax làm xong (Mẹo: TikZJax thay thế script bằng SVG)
+            // Chúng ta dùng MutationObserver để biết khi nào SVG xuất hiện
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.addedNodes.length) {
+                        statusDiv.style.display = 'none'; // Tắt chữ loading
+                        observer.disconnect(); // Dừng theo dõi
+                    }
+                });
+            });
+
+            observer.observe(outputDiv, { childList: true });
+
+            outputDiv.appendChild(script);
+
+            // Timeout an toàn nếu treo quá lâu
+            setTimeout(() => {
+                if (statusDiv.style.display === 'block') {
+                    statusDiv.innerHTML = "Lâu quá... Có thể do lỗi CORS (Mở file trực tiếp). Hãy dùng Live Server.";
+                }
+            }, 4000);
+        }
+
+        // Tự chạy lần đầu
+        document.addEventListener('DOMContentLoaded', () => {
+             // Kiểm tra protocol
+             if (window.location.protocol === 'file:') {
+                 alert("CẢNH BÁO: Bạn đang mở file trực tiếp. TikZJax có thể không chạy được do chặn bảo mật. Hãy dùng Live Server.");
+             }
+             renderTikZ();
+        });
+    </script>
+</body>
+</html>

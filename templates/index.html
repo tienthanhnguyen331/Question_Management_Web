@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Câu hỏi Trắc nghiệm Toán THPT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+  
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> Quản lý Câu hỏi Trắc nghiệm Toán THPT</h1>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-folder"></i> Chủ đề</h3>
+                    <button class="btn btn-primary btn-sm" onclick="showAddTopicModal()">
+                        <i class="fas fa-plus"></i> Thêm chủ đề
+                    </button>
+                    <div id="topicList" class="topic-list"></div>
+                </div>
+            </aside>
+
+            <!-- Main panel -->
+            <main class="content">
+                <div class="toolbar">
+                    <button class="btn btn-success" onclick="showAddQuestionModal()">
+                        <i class="fas fa-plus"></i> Thêm câu hỏi thủ công
+                    </button>
+                    <button class="btn btn-warning" onclick="showImportModal()">
+                            <i class="fas fa-file-import"></i> Thêm hàng loạt
+                    </button>
+                    <select id="filterType" class="filter-select" onchange="loadQuestions()">
+                        <option value="">Tất cả loại câu hỏi</option>
+                        <option value="TN">Trắc nghiệm 4 lựa chọn (TN)</option>
+                        <option value="TF">Đúng/Sai (TF)</option>
+                        <option value="short">Trả lời ngắn (Short)</option>
+                    </select>
+                    <button class="btn btn-info" onclick="exportQuestions()">
+                        <i class="fas fa-file-export"></i> Xuất LaTeX
+                    </button>
+                </div>
+
+                <div id="questionList" class="question-list"></div>
+            </main>
+        </div>
+    </div>
+
+   <div id="topicModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeTopicModal()">&times;</span>
+        <h2 id="topicModalTitle">Thêm chủ đề</h2>
+        <form id="topicForm" onsubmit="saveTopic(event)">
+            <input type="hidden" id="topicId">
+            <input type="hidden" id="topicParentId">
+            <input type="hidden" id="topicLevel">
+            
+            <div class="form-row"> <div class="form-group">
+                    <label for="topicName">Tên chủ đề:</label>
+                    <input type="text" id="topicName" required placeholder="VD: Chương 1 - Hàm số">
+                </div>
+                <div class="form-group" style="max-width: 120px;">
+                    <label for="topicOrder">Thứ tự:</label>
+                    <input type="number" id="topicOrder" value="0" required title="Số nhỏ xếp trước">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="topicDescription">Mô tả:</label>
+                <textarea id="topicDescription" rows="3" placeholder="Mô tả ngắn gọn về chủ đề này"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Lưu</button>
+                <button type="button" class="btn btn-secondary" onclick="closeTopicModal()">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Modal: Add/Edit Question -->
+    <div id="questionModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeQuestionModal()">&times;</span>
+            <h2 id="questionModalTitle">Thêm câu hỏi</h2>
+            <form id="questionForm" onsubmit="saveQuestion(event)">
+                <input type="hidden" id="questionId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="questionTopic">Chủ đề:</label>
+                        <select id="questionTopic" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="questionType">Loại câu hỏi:</label>
+                        <select id="questionType" onchange="updateQuestionForm()" required>
+                            <option value="TN">Trắc nghiệm 4 lựa chọn (TN)</option>
+                            <option value="TF">Đúng/Sai (TF)</option>
+                            <option value="short">Trả lời ngắn (Short)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionSource">Nguồn (tùy chọn):</label>
+                    <input type="text" id="questionSource" placeholder="VD: MĐ 102-2022">
+                </div>
+
+                <div class="form-group">
+                    <label for="questionContent">Nội dung câu hỏi (LaTeX):</label>
+                    <textarea id="questionContent" rows="4" required placeholder="Nhập nội dung câu hỏi với cú pháp LaTeX, ví dụ: Tìm đạo hàm của hàm số $y = x^2 + 3x - 1$"></textarea>
+                    <div class="preview-box" id="contentPreview"></div>
+                </div>
+
+                <div id="choicesContainer">
+                    <!-- Dynamic choices based on question type -->
+                </div>
+
+                <div class="form-group">
+                    <label for="questionSolution">Lời giải (LaTeX):</label>
+                    <textarea id="questionSolution" rows="5" placeholder="Nhập lời giải chi tiết với cú pháp LaTeX"></textarea>
+                    <div class="preview-box" id="solutionPreview"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionLatex">Mã LaTeX hoàn chỉnh (nhập nhanh):</label>
+                    <small style="display: block; margin-bottom: 8px; color: #666;">
+                        💡 <strong>Nhập nhanh:</strong> Dán code LaTeX đầy đủ vào đây, form sẽ tự động phân tích và điền các trường bên trên.
+                        <br>Ví dụ: <code>\begin{ex} ... \choice ... \loigiai{...} \end{ex}</code>
+                    </small>
+                    <textarea id="questionLatex" rows="8" placeholder="Ví dụ:&#10;\begin{ex}&#10;&#9;Tính $\lim\limits_{x\to 3}\dfrac{x-3}{x+3}$.&#10;&#9;\choice&#10;&#9;{$-\infty$}&#10;&#9;{$2$}&#10;&#9;{\True $0$}&#10;&#9;{$\dfrac{1}{5}$}&#10;\end{ex}"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Lưu câu hỏi</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeQuestionModal()">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Export LaTeX -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeExportModal()">&times;</span>
+            <h2>Xuất mã LaTeX</h2>
+            <div class="form-group">
+                <label>Mã LaTeX của các câu hỏi:</label>
+                <textarea id="exportLatex" rows="20" readonly></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="copyLatex()">
+                    <i class="fas fa-copy"></i> Sao chép
+                </button>
+                <button class="btn btn-secondary" onclick="closeExportModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+<div id="importModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="close" onclick="closeImportModal()">&times;</span>
+        <h2><i class="fas fa-file-import"></i> Nhập câu hỏi từ file LaTeX</h2>
+        
+        <div class="instruction-box">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>Cách dùng:</strong> 
+                Copy nội dung từ file <code>.tex</code> và dán vào bên dưới. Hệ thống sẽ tự động tách câu hỏi dựa trên thẻ 
+                <code>\begin{ex} ... \end{ex}</code>.
+            </div>
+        </div>
+
+        <form onsubmit="submitImport(event)">
+            <div class="form-row-split">
+                <div class="form-group form-col-2">
+                    <label for="importTopic">Chọn chủ đề lưu trữ:</label>
+                    <select id="importTopic" class="form-control" required></select>
+                </div>
+                <div class="form-group form-col-1">
+                    <label for="importSource">Nguồn (Tùy chọn):</label>
+                    <input type="text" id="importSource" class="form-control" placeholder="VD: Đề thi HK1 - 2024">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="importContent">Nội dung LaTeX:</label>
+                <textarea id="importContent" class="code-editor" required 
+                    placeholder="\begin{ex}&#10;  Câu 1: ...&#10;\end{ex}&#10;&#10;\begin{ex}&#10;  Câu 2: ...&#10;\end{ex}"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnImportSave">
+                    <i class="fas fa-save"></i> Xử lý & Lưu
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeImportModal()">Hủy bỏ</button>
+            </div>
+        </form>
+    </div>
+</div>
+</html>
